@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unbox Overlay</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app" class="hidden">
+        <div class="card">
+            <div class="artwork-container">
+                <img id="artwork" src="" alt="Album Art">
+            </div>
+            <div class="info-container">
+                <h1 id="track-title" class="track-title">Waiting for track...</h1>
+                <h2 id="artist-name" class="artist-name"></h2>
+                <div class="metadata">
+                    <span id="label" class="meta-item hidden"></span>
+                    <span id="bpm" class="meta-item badge hidden"></span>
+                    <span id="key" class="meta-item badge hidden"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
