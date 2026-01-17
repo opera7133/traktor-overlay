@@ -1,0 +1,15 @@
+{
+  "showTitle": true,
+  "showArtist": true,
+  "showAlbum": true,
+  "showLabel": true,
+  "showRemixer": true,
+  "showMix": true,
+  "showGenre": false,
+  "showComment": false,
+  "showBpm": true,
+  "showKey": true,
+  "showArtwork": true,
+  "showDeckLetter": true,
+  "showProgressBar": true
+}

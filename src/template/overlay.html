@@ -3,29 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Unbox Overlay</title>
+    <title>Traktor Overlay</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="app" class="hidden">
+    <div id="app" class="hidden"></div>
+
+    <template id="card-template">
         <div class="card">
-            <div class="artwork-container">
-                <img id="artwork" src="" alt="Album Art">
-            </div>
-            <div class="info-container">
-                <h1 id="track-title" class="track-title">Waiting for track...</h1>
-                <h2 id="artist-name" class="artist-name"></h2>
-                <div class="metadata">
-                    <span id="label" class="meta-item hidden"></span>
-                    <span id="bpm" class="meta-item badge hidden"></span>
-                    <span id="key" class="meta-item badge hidden"></span>
+            <div class="card-content">
+                <div class="artwork-container">
+                    <img class="artwork" src="" alt="Album Art">
+                    <div class="deck-letter"></div>
+                </div>
+                <div class="info-container">
+                    <h1 class="track-title">Waiting for track...</h1>
+                    <h2 class="artist-name"></h2>
+
+                    <div class="secondary-info">
+                        <span class="meta-item album d-none"></span>
+                        <span class="meta-item mix d-none"></span>
+                        <span class="meta-item remixer d-none"></span>
+                    </div>
+
+                    <div class="metadata">
+                        <span class="meta-item label d-none"></span>
+                        <span class="meta-item badge genre d-none"></span>
+                        <span class="meta-item badge bpm d-none"></span>
+                        <span class="meta-item badge key d-none"></span>
+                    </div>
+
+                    <div class="comment d-none"></div>
                 </div>
             </div>
+            <div class="progress-wrapper">
+                <div class="progress-bar"></div>
+            </div>
         </div>
-    </div>
+    </template>
     <script src="script.js"></script>
 </body>
 </html>

@@ -5,6 +5,8 @@
   --bg-glass: rgba(15, 23, 42, 0.6);
   --border-glass: rgba(255, 255, 255, 0.1);
   --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  --progress-bg: rgba(255, 255, 255, 0.1);
+  --progress-fill: #3b82f6;
 }
 
 * {
@@ -19,8 +21,7 @@ body {
   color: var(--primary-color);
   height: 100vh;
   display: flex;
-  align-items: flex-end; /* Position at bottom left usually */
-  padding: 2rem;
+  align-items: flex-start;
   overflow: hidden;
 }
 
@@ -31,9 +32,17 @@ body {
   transition: all 0.5s ease-in-out;
 }
 
+.d-none {
+  display: none;
+}
+
 #app {
   width: 100%;
-  max-width: 600px;
+  display: flex;
+  flex-direction: row;
+  gap: 24px;
+  padding: 20px;
+  flex-wrap: wrap;
   opacity: 1;
   transform: translateY(0);
   transition: all 0.5s ease-in-out;
@@ -46,15 +55,48 @@ body {
 
 .card {
   display: flex;
+  flex-direction: column;
   background: var(--bg-glass);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border-glass);
   border-radius: 16px;
-  padding: 16px;
   box-shadow: var(--shadow-glass);
+  overflow: hidden;
+  padding: 0;
+  width: 100%;
+  max-width: 550px;
+  flex: 1 1 450px; /* Allow shrinking/growing */
+}
+
+.deck-letter {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  background-color: rgba(0, 0, 0, 0.6);
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 700;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  backdrop-filter: blur(4px);
+  z-index: 10;
+}
+
+.artwork-container {
+  position: relative; /* For deck-letter positioning */
+}
+
+.card-content {
+  display: flex;
   align-items: center;
   gap: 20px;
+  padding: 16px;
+  width: 100%;
 }
 
 .artwork-container {
@@ -69,7 +111,7 @@ body {
     0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
-#artwork {
+.artwork {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -99,11 +141,23 @@ body {
   font-size: 1.125rem;
   font-weight: 500;
   color: var(--secondary-color);
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.secondary-info {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+  color: var(--secondary-color);
+  opacity: 0.9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .metadata {
@@ -127,6 +181,32 @@ body {
   letter-spacing: 0.05em;
   color: var(--primary-color);
   border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.comment {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--secondary-color);
+  opacity: 0.7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Progress Bar */
+.progress-wrapper {
+  width: 100%;
+  height: 4px;
+  background: var(--progress-bg);
+  /* no border radius needed if flush at bottom */
+}
+
+.progress-bar {
+  height: 100%;
+  background-color: var(--progress-fill);
+  width: 0%;
+  transition: width 0.3s linear;
 }
 
 /* Animation for updating content */

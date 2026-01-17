@@ -2,15 +2,21 @@ const WEBSOCKET_URL = 'ws://localhost:8080/ws';
 const RECONNECT_INTERVAL = 3000;
 
 const app = document.getElementById('app');
-const artworkImg = document.getElementById('artwork');
-const trackTitleData = document.getElementById('track-title');
-const artistNameData = document.getElementById('artist-name');
-const labelData = document.getElementById('label');
-const bpmData = document.getElementById('bpm');
-const keyData = document.getElementById('key');
+const cardTemplate = document.getElementById('card-template');
 
 let socket;
 let reconnectTimer;
+let config = {};
+
+async function loadConfig() {
+    try {
+        const res = await fetch('/config');
+        config = await res.json();
+        console.log('Config loaded:', config);
+    } catch (e) {
+        console.error('Failed to load config:', e);
+    }
+}
 
 function connect() {
     socket = new WebSocket(WEBSOCKET_URL);
@@ -40,56 +46,111 @@ function connect() {
     };
 }
 
-function updateOverlay(data) {
-    // If no artist or track, we might want to hide the overlay or show a default state
-    if (!data.artist && !data.track) {
+function updateOverlay(dataRaw) {
+    // Ensure data is array
+    const dataList = Array.isArray(dataRaw) ? dataRaw : [dataRaw];
+
+    // Check if we have any valid data
+    const validItems = dataList.filter(d => d.artist || d.track);
+
+    if (validItems.length === 0) {
         app.classList.add('hidden');
         return;
     }
 
-    // Populate data
-    trackTitleData.textContent = data.track || 'Unknown Track';
-    artistNameData.textContent = data.artist || 'Unknown Artist';
+    // Sort: Longer elapsed time to the left (descending order of elapsedTime)
+    validItems.sort((a, b) => (b.elapsedTime || 0) - (a.elapsedTime || 0));
 
-    // Artwork
-    if (data.artwork) {
-        artworkImg.src = `data:image/png;base64,${data.artwork}`;
-        artworkImg.style.display = 'block';
-    } else {
-        // Use a placeholder or hide
-        artworkImg.style.display = 'none'; // Or set a default placeholder
-        // For premium feel, maybe a nice gradient or logo if available.
-        // For now, if no artwork, we hide the img element or show a placeholder.
-        // Let's keep the container but empty implies it might look weird.
-        // Let's set a transparent pixel or similar if needed, or just hide.
-        artworkImg.src = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMzMzIi8+PC9zdmc+'; // Gray placeholder
-    }
-
-    // Metadata
-    if (data.label) {
-        labelData.textContent = data.label;
-        labelData.classList.remove('hidden');
-    } else {
-        labelData.classList.add('hidden');
-    }
-
-    if (data.bpm) {
-        bpmData.textContent = `${Math.round(data.bpm)} BPM`;
-        bpmData.classList.remove('hidden');
-    } else {
-        bpmData.classList.add('hidden');
-    }
-
-    if (data.key) {
-        keyData.textContent = data.key;
-        keyData.classList.remove('hidden');
-    } else {
-        keyData.classList.add('hidden');
-    }
-
-    // Show the app container
+    // Clear existing
+    app.innerHTML = '';
     app.classList.remove('hidden');
+
+    // Render cards
+    validItems.forEach(data => {
+        const clone = cardTemplate.content.cloneNode(true);
+
+        // Element selection within clone
+        const artworkImg = clone.querySelector('.artwork');
+        const deckLetter = clone.querySelector('.deck-letter');
+        const trackTitleData = clone.querySelector('.track-title');
+        const artistNameData = clone.querySelector('.artist-name');
+
+        const labelData = clone.querySelector('.label');
+        const bpmData = clone.querySelector('.bpm');
+        const keyData = clone.querySelector('.key');
+        const albumData = clone.querySelector('.album');
+        const mixData = clone.querySelector('.mix');
+        const remixerData = clone.querySelector('.remixer');
+        const genreData = clone.querySelector('.genre');
+        const commentData = clone.querySelector('.comment');
+        const progressBar = clone.querySelector('.progress-bar');
+
+        // Populate data
+        trackTitleData.textContent = data.track || 'Unknown Track';
+        artistNameData.textContent = data.artist || 'Unknown Artist';
+        deckLetter.textContent = data.deck || '';
+
+        // Artwork
+        if (config.showArtwork !== false && data.artwork) {
+            if (data.artwork.startsWith('data:')) {
+                artworkImg.src = data.artwork;
+            } else {
+                artworkImg.src = `data:image/png;base64,${data.artwork}`;
+            }
+            artworkImg.style.display = 'block';
+        } else {
+            artworkImg.style.display = 'none';
+        }
+
+        // Helpers to toggle d-none
+        const setContent = (el, text, prefix = '', configKey) => {
+            // Check config if key provided (default true if config missing)
+            const isVisible = configKey ? (config[configKey] !== false) : true;
+
+            if (text && isVisible) {
+                el.textContent = prefix + text;
+                el.classList.remove('d-none');
+            } else {
+                el.classList.add('d-none');
+            }
+        };
+
+        // Core fields visibility check
+        if (config.showTitle === false) trackTitleData.classList.add('d-none');
+        else trackTitleData.classList.remove('d-none');
+
+        if (config.showArtist === false) artistNameData.classList.add('d-none');
+        else artistNameData.classList.remove('d-none');
+
+        if (config.showDeckLetter === false) deckLetter.classList.add('d-none');
+        else deckLetter.classList.remove('d-none');
+
+        setContent(labelData, data.label, '', 'showLabel');
+        setContent(bpmData, data.bpm ? `${Math.round(data.bpm)} BPM` : null, '', 'showBpm');
+        setContent(keyData, data.key, '', 'showKey');
+        setContent(albumData, data.album, '', 'showAlbum');
+        setContent(mixData, data.mix, '', 'showMix');
+        setContent(remixerData, data.remixer, 'Remix: ', 'showRemixer');
+        setContent(genreData, data.genre, '', 'showGenre');
+        setContent(commentData, data.comment, '', 'showComment');
+
+        // Progress Bar
+        const showProgress = config.showProgressBar !== false;
+        if (showProgress && data.trackLength && data.elapsedTime !== undefined) {
+            const percent = Math.min(100, Math.max(0, (data.elapsedTime / data.trackLength) * 100));
+            progressBar.style.width = `${percent}%`;
+            progressBar.parentElement.classList.remove('d-none'); // Ensure wrapper is visible if bar is
+        } else {
+            progressBar.style.width = '0%';
+            if (!showProgress) progressBar.parentElement.classList.add('d-none');
+        }
+
+        app.appendChild(clone);
+    });
 }
 
 // Start connection
-connect();
+// Start connection
+loadConfig().then(() => {
+    connect();
+});

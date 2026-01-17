@@ -1,15 +1,15 @@
-# src
+# Traktor Overlay
 
-To install dependencies:
+Now playing overlay for Traktor.
 
-```bash
-bun install
-```
+## How to use
 
-To run:
 
-```bash
-bun run index.ts
-```
 
-This project was created using `bun init` in bun v1.3.5. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+## Traktor API
+
+Using [ErikMinekus/traktor-api-client](https://github.com/ErikMinekus/traktor-api-client) (MIT License). (Some changes made)
+
+## License
+
+MIT
